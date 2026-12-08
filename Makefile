@@ -6,6 +6,7 @@
 PYTHON ?= python3
 VENV   ?= .venv
 BIN    := $(VENV)/bin
+EXAMPLE_PYTHON ?= $(if $(wildcard $(BIN)/python),$(BIN)/python,$(PYTHON))
 
 .PHONY: help install dev test test-verbose lint format check run examples serve clean
 
@@ -42,7 +43,12 @@ run: ## Executa o time no modo demonstração
 examples: ## Roda todos os exemplos de aprendizagem
 	@for f in examples/0*.py; do \
 		printf "%-46s" "$$f"; \
-		$(BIN)/python "$$f" > /dev/null 2>&1 && echo "ok" || echo "FALHOU"; \
+		if saida=$$($(EXAMPLE_PYTHON) "$$f" 2>&1); then \
+			echo "ok"; \
+		else \
+			printf 'FALHOU\n%s\n' "$$saida" >&2; \
+			exit 1; \
+		fi; \
 	done
 
 serve: ## Sobe a API HTTP
